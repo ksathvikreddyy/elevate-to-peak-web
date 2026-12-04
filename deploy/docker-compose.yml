@@ -1,0 +1,22 @@
+# Elevate to PEAK web app on the Ubuntu server. Joins the self-hosted Supabase Docker network and serves
+# the app plus the Supabase API on one address. See DEPLOY.md.
+name: elevate-to-peak
+
+services:
+  web:
+    image: ${WEB_IMAGE:?set WEB_IMAGE in .env}:${WEB_TAG:-latest}
+    container_name: elevate-to-peak-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-80}:80"
+    environment:
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?set SUPABASE_ANON_KEY in .env}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_UPSTREAM: ${SUPABASE_UPSTREAM:-http://api-gw:8000}
+    networks:
+      - supabase
+
+networks:
+  supabase:
+    external: true
+    name: ${SUPABASE_NETWORK:-supabase_default}
